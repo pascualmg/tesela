@@ -32,7 +32,8 @@ people and for programs that write code.
 | `make gui` | runs the examples in a graphical Emacs in a virtual screen and presses them (Xvfb, xdotool) |
 | `make pictures` | draws the images of the README again (Xvfb, scrot) |
 
-`EMACS=` picks the Emacs. `make guard`, part of `make check`, looks for the words of a
+`EMACS=` picks the Emacs. Run `make check` in one built without a window system too
+(`emacs-nox`): that is what the CI has, and some functions are not there. `make guard`, part of `make check`, looks for the words of a
 list that you may keep outside the repository, one on each line, and is skipped
 without it.
 
