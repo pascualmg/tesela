@@ -3,6 +3,9 @@ EL := tesela.el tesela-honeycomb.el tesela-kpi.el
 TEST := $(sort $(wildcard test/*-test.el))
 ## Seconds one test file may take before it is given up on.
 DEADLINE ?= 300
+## macOS brings no timeout; without it (nor gtimeout, of coreutils) there is no deadline.
+TIMEOUT := $(or $(shell command -v timeout 2>/dev/null),$(shell command -v gtimeout 2>/dev/null))
+LIMIT := $(if $(TIMEOUT),$(TIMEOUT) -k 5 $(DEADLINE))
 ## A list of words that must never be in the repository, one on each line.  It is
 ## kept outside it; without one the guard is skipped and says so.
 PRIVATE_WORDS ?= $(HOME)/.config/tesela/private-words
@@ -15,7 +18,7 @@ check: lint guard test
 ## passes says one line; one that fails says it all.
 test:
 	@failed=0; for file in $(TEST); do \
-	  if out=$$(timeout -k 5 $(DEADLINE) $(EMACS) -Q --batch -L . -L test \
+	  if out=$$($(LIMIT) $(EMACS) -Q --batch -L . -L test \
 	             -l $$file -f ert-run-tests-batch-and-exit < /dev/null 2>&1); then \
 	    echo "$$file: $$(printf '%s\n' "$$out" | grep '^Ran ' | tail -1)"; \
 	  else \

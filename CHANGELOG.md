@@ -3,9 +3,10 @@
 The versions follow [semantic versioning](https://semver.org). Until 1.0 a minor
 version may change the names of the public functions, and it will say so here.
 
-## Unreleased
+## 0.1.1 — 2026-12-27
 
 - It compiles without warnings in an Emacs built with no window system.
+- `make check` works on macOS, that has no `timeout`.
 
 ## 0.1.0 — 2026-12-27
 

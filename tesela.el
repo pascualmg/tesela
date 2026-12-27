@@ -4,7 +4,7 @@
 
 ;; Author: Pascual Muñoz Galián <info@pascualmg.dev>
 ;; Maintainer: Pascual Muñoz Galián <info@pascualmg.dev>
-;; Version: 0.1.0
+;; Version: 0.1.1
 ;; Package-Requires: ((emacs "29.1"))
 ;; Keywords: faces, tools
 ;; URL: https://github.com/pascualmg/tesela
