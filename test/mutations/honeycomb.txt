@@ -1,0 +1,56 @@
+== honeycomb-test-escape- | tesela-honeycomb.el
+s/\\uFFFD/ /g
+== honeycomb-test-data- | tesela-honeycomb.el
+s/data-action=\\"open\\">" \(tesela-honeycomb-escape \(plist-get spec :id\)\)/data-action=\\"open\\">" (plist-get spec :id)/
+== honeycomb-test-unknown-role- | tesela-honeycomb.el
+s/missing-colour "#ff00ff"/missing-colour "#000000"/; s/#ff00ff/#000000/g; s/tesela-honeycomb-missing-colour\)\)/"#000000"))/
+== honeycomb-test-a-text- | tesela-honeycomb.el
+s/sum \(tesela-honeycomb--glyph character\)/sum 0.6/
+== honeycomb-test-every-word- | tesela-honeycomb.el
+s/\(tesela-honeycomb-text-width word 14 button\)/(* 7.4 (length word))/
+== honeycomb-test-icons | tesela-honeycomb.el
+s/\(and \(assq k tesela-honeycomb--icons\) t\)/t/
+== honeycomb-test-a-pending- | tesela-honeycomb.el
+s/\(if dashed " stroke-dasharray=\\"5 5\\"" ""\)/""/
+== honeycomb-test-a-box- | tesela-honeycomb.el
+s/\(or state \x27faint\)/(or state \x27ok)/
+== honeycomb-test-the-focus- | tesela-honeycomb.el
+s/\(if focus \x27text tint\)/tint/
+== honeycomb-test-a-cell-has- | tesela-honeycomb.el
+s/\(if \(and checks \(not asleep\)\)/(if checks/
+== honeycomb-test-a-cell-has- | tesela-honeycomb.el
+s/\(if ok " fill=/(if t " fill=/
+== honeycomb-test-a-cell-takes- | tesela-honeycomb.el
+s/translate\(%s %s\)\\">%s<\/g>" cx cy extra/translate(%s %s)\\">%s<\/g>" 0 0 extra/
+== honeycomb-test-a-click-area- | tesela-honeycomb.el
+s/:action \x27open :poly poly/:action \x27press :poly poly/
+== honeycomb-test-a-click-area- | tesela-honeycomb.el
+s/data-action=\\"open\\"/data-action=\\"press\\"/
+== honeycomb-test-the-comb- | tesela-honeycomb.el
+s/\(\+ \(round \(apply #\x27max ys\)\) 108\)/108/
+== honeycomb-test-neighbours | tesela-honeycomb.el
+s/\x27up \x27\(0 \. -1\)/\x27up \x27(0 . 1)/
+== honeycomb-test-neighbours | tesela-honeycomb.el
+s/\(> straight 0\.5\)/t/
+== honeycomb-test-a-pixel- | tesela-honeycomb.el
+s/\(lx \(\+ ox \(\/ px k\)\)\)/(lx (+ ox px))/
+== honeycomb-test-an-image- | tesela-honeycomb.el
+s/\(round \(\* \(- x ox\) k\)\)/(round (* x k))/
+== honeycomb-test-the-header-takes- | tesela-honeycomb.el
+s/title 30 \(or role \x27text\)/title 30 \x27text/
+== honeycomb-test-the-header-is- | tesela-honeycomb.el
+s/\(\* 22 \(max 0 \(1- \(length lines\)\)\)\)/0/
+== honeycomb-test-a-key- | tesela-honeycomb.el
+s/:id \(symbol-name action\)/:id action/
+== honeycomb-test-a-key- | tesela-honeycomb.el
+s/\(if button \(tesela-honeycomb-rect left/(if action (tesela-honeycomb-rect left/
+== honeycomb-test-the-legend- | tesela-honeycomb.el
+s/\(when \(and \(> x 48\) \(> \(\+ end 9\) \(- width 39\)\)\)/(when nil/
+== honeycomb-test-the-legend- | tesela-honeycomb.el
+s/:keys-box \(list 0 748 width \(\+ 52 \(\* 40 line\)\)\)/:keys-box (list 0 748 width 52)/
+== honeycomb-test-a-plain-hint- | tesela-honeycomb.el
+s/\(when \(and \(> x 48\) \(> \(\+ end 9\) \(- width 39\)\)\)/(when (and action (> x 48) (> (+ end 9) (- width 39)))/
+== honeycomb-test-the-bubble- | tesela-honeycomb.el
+s/\(- width 48 x\)/(- 1200 48 x)/
+== honeycomb-test-the-figure- | tesela-honeycomb.el
+s/\(content \(concat avatar /(content (concat (tesela-honeycomb-escape avatar) /

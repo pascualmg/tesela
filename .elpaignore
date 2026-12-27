@@ -1,0 +1,7 @@
+.github
+doc
+test
+.elpaignore
+.gitignore
+AGENTS.md
+Makefile

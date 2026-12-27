@@ -1,0 +1,54 @@
+== tesela-test-version- | tesela.el
+s/tesela-version "[0-9.]+"/tesela-version "0.0.0"/
+== tesela-test-a-role- | tesela.el
+s/\(cdr \(assq \x27text p\)\)/nil/
+== tesela-test-an-action- | tesela.el
+s/\(when \(consp child\) \(tesela-validate child\)\)/nil/
+== tesela-test-an-action- | tesela.el
+s/\(not \(plist-get props :key\)\)/nil/
+== tesela-test-nil- | tesela.el
+s/\(if \(null value\) \x27faint role\)/role/
+== tesela-test-nil- | tesela.el
+s/\(if \(null value\) tesela-unknown/(if (null value) ""/
+== tesela-test-not-known- | tesela.el
+s/\(if p \(format "%d%%" p\) "\?"\)/(if p (format "%d%%" p) "0%")/
+== tesela-test-a-chip- | tesela.el
+s/\(tesela--ink " \? " \x27faint palette\)/(tesela--ink " ? " state palette)/
+== tesela-test-a-chip- | tesela.el
+s/\(role \(if \(null text\) \x27faint \(or \(plist-get props :state\) \x27text\)\)\)/(role (or (plist-get props :state) \x27text))/
+== tesela-test-bar | tesela.el
+s/\(if \(eq mode \x27progress\)/(if nil/
+== tesela-test-bar | tesela.el
+s/\(pct \(min 100 \(max 0 \(round pct\)\)\)\)/(pct (round pct))/
+== tesela-test-spark- | tesela.el
+s/\(aref tesela--blocks/(aref "▁▂▃▄▅▆▇▇"/
+== tesela-test-a-card-is- | tesela.el
+s/\(truncate-string-to-width line \(max 1 \(- width 3\)\) nil nil "…"\)/line/
+== tesela-test-the-focus- | tesela.el
+s/\(if \(plist-get props :focus\) \x27focus \x27border\)/\x27border/
+== tesela-test-a-button- | tesela.el
+s/\(if \(and action \(not tesela--off\)\)/(if nil/
+== tesela-test-a-card-that-is-off- | tesela.el
+s/\(if \(and action \(not tesela--off\)\)/(if action/
+== tesela-test-a-card-that-is-off- | tesela.el
+s/\(and action \(not off\)/(and action/
+== tesela-test-a-group- | tesela.el
+s/\(when \(and row \(> \(\+ cx w\) width\)\)/(when nil/
+== tesela-test-the-image- | tesela.el
+s/\(or \(gethash key tesela--cache\)/(or nil/
+== tesela-test-the-cache- | tesela.el
+s/\(when \(> \(hash-table-count tesela--cache\) tesela-cache-limit\)/(when nil/
+== tesela-test-repainting- | tesela.el
+s/\(when \(> \(hash-table-count tesela--cache\) tesela-cache-limit\)/(when nil/
+== tesela-test-a-card-changes- | tesela.el
+s/\(when \(and card \(not \(equal \(plist-get card :node\) node\)\)\)/(when card/
+== tesela-test-a-card-changes- | tesela.el
+s/\(put-text-property start \(1\+ start\) \x27display \(car drawing\)\)/nil/
+== tesela-test-a-row- | tesela.el
+s/\(when \(or \(eq c card\) \(not \(eql \(plist-get c :min-height\) min-height\)\)\)/(when (eq c card)/
+== tesela-test-in-a-terminal- | tesela.el
+s/\(tesela-grid--mode \(if \(tesela-graphic-p\) \x27graphic \x27text\)|tesela-grid--mode \(if \(tesela-graphic-p\) \x27graphic \x27text\)/tesela-grid--mode \x27graphic/
+== tesela-test-in-a-terminal- | tesela.el
+s/\(tesela--grid-text tesela-grid--nodes\)/nil/
+== tesela-test-a-hot-spot- | tesela.el
+s/\(tesela--map \(plist-get r :zones\)\)/(plist-get r :zones)/

@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# test/mutate [LIST...]: break one rule at a time and see that its test notices.
+#
+# A list (test/mutations/*.txt, all of them by default) holds mutations, two
+# lines each:
+#
+#   == TEST-REGEXP | FILE
+#   a perl -0pi expression that breaks something in FILE
+#
+# For each one the repository is copied, the expression applied to the copy
+# and the tests that match TEST-REGEXP run there.  It says:
+#
+#   KILLED       the tests failed: they notice the break
+#   SURVIVED     they did not: the rule can be broken without anybody knowing
+#   NOT-APPLIED  the expression changed nothing: the code moved, rewrite it
+#   NO-TEST      no test matches TEST-REGEXP
+#   HUNG         the run did not end in time
+#   BROKEN       the tests did not even start
+#
+# and ends with 1 unless every mutation was KILLED.  Only the copy is touched.
+set -u
+here=$(cd "$(dirname "$0")/.." && pwd)
+emacs=${EMACS:-emacs}
+lists=("$@"); [ ${#lists[@]} -eq 0 ] && lists=("$here"/test/mutations/*.txt)
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+bad=0; count=0
+for list in "${lists[@]}"; do
+  while IFS= read -r head; do
+    case $head in "== "*) ;; *) continue ;; esac
+    IFS= read -r expression
+    tests=${head#== }; tests=${tests% | *}; file=${head##* | }
+    count=$((count+1)); rm -rf "$tmp/copy"; mkdir "$tmp/copy"
+    (cd "$here" && tar cf - --exclude=.git .) | (cd "$tmp/copy" && tar xf -)
+    perl -0pi -e "$expression" "$tmp/copy/$file"
+    if cmp -s "$here/$file" "$tmp/copy/$file"; then
+      echo "NOT-APPLIED  $tests | $file | $expression"; bad=1; continue
+    fi
+    (cd "$tmp/copy" &&
+       timeout -k 5 "${DEADLINE:-90}" "$emacs" -Q --batch -L . -L test \
+         $(ls test/*-test.el | sed 's|test/\(.*\)\.el|-l \1|') \
+         --eval "(ert-run-tests-batch-and-exit \"$tests\")" </dev/null >"$tmp/out" 2>&1)
+    code=$?
+    if [ $code -eq 0 ]; then
+      if grep -q "^Ran 0 tests" "$tmp/out"; then echo "NO-TEST      $tests"
+      else echo "SURVIVED     $tests | $file | $expression"; fi
+      bad=1
+    elif [ $code -eq 124 ] || [ $code -eq 137 ]; then
+      echo "HUNG         $tests | $file | $expression"; bad=1
+    elif grep -qE "^Ran [1-9]" "$tmp/out"; then
+      [ -n "${VERBOSE:-}" ] && echo "KILLED       $tests"
+    elif grep -q "^Running [1-9]" "$tmp/out"; then
+      [ -n "${VERBOSE:-}" ] && echo "KILLED       $tests (the run died: $(tail -1 "$tmp/out" | cut -c1-80))"
+    else
+      echo "BROKEN       $tests | $file ($(tail -1 "$tmp/out" | cut -c1-80))"; bad=1
+    fi
+  done < "$list"
+done
+if [ $bad -eq 0 ]; then echo "mutate: $count mutations, all of them noticed"
+else echo "mutate: $count mutations, and some went unnoticed (see above)"; fi
+exit $bad

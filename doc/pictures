@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# doc/pictures: draw the images of the README again, each from its own example.
+#
+# A graphical Emacs with no configuration runs them in a virtual screen, and its
+# window is photographed (see pictures.el).  It needs Xvfb and scrot.
+set -eu
+here=$(cd "$(dirname "$0")/.." && pwd)
+EMACS=${EMACS:-emacs}
+for tool in Xvfb scrot "$EMACS"; do
+  command -v "$tool" >/dev/null || { echo "pictures: $tool is missing"; exit 1; }
+done
+work=$(mktemp -d); xvfb=
+trap '[ -n "$xvfb" ] && kill "$xvfb"; rm -rf "$work"' EXIT
+Xvfb -displayfd 3 -screen 0 1600x1300x24 -nolisten tcp 3>"$work/display" >/dev/null 2>&1 &
+xvfb=$!
+for _ in $(seq 1 50); do [ -s "$work/display" ] && break; sleep 0.1; done
+export DISPLAY=:$(cat "$work/display") GDK_BACKEND=x11
+timeout -k 5 90 "$EMACS" -Q -L "$here" -L "$here/doc" -l pictures

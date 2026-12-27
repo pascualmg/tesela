@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+# test/gui: the examples of the README on a real display.
+#
+# A graphical Emacs with no configuration, in a virtual screen (Xvfb), runs them
+# as they are written, and a real pointer (xdotool) presses what they draw.  It
+# checks what a batch test can only pretend: that Emacs draws the pictures, that
+# a click lands on what is under it, and that repainting does not pile them up.
+#
+# Without Xvfb or xdotool it says what is missing and is skipped.
+set -u
+here=$(cd "$(dirname "$0")/.." && pwd)
+EMACS=${EMACS:-emacs}
+CLIENT=$(dirname "$(command -v "$EMACS" 2>/dev/null || echo .)")/emacsclient
+[ -x "$CLIENT" ] || CLIENT=emacsclient
+
+missing=()
+for tool in Xvfb xdotool "$CLIENT" "$EMACS"; do
+  command -v "$tool" >/dev/null 2>&1 || missing+=("$tool")
+done
+[ ${#missing[@]} -gt 0 ] && { echo "gui: skipped, missing: ${missing[*]}"; exit 0; }
+
+work=$(mktemp -d /tmp/tesela-gui.XXXXXX)
+server=$work/emacs; checks=0; failed=0; xvfb_pid=; emacs_pid=
+cleanup() {
+  [ -n "$emacs_pid" ] && kill "$emacs_pid" 2>/dev/null
+  [ -n "$xvfb_pid" ] && kill "$xvfb_pid" 2>/dev/null
+  rm -rf "$work"
+}
+trap cleanup EXIT
+
+Xvfb -displayfd 3 -screen 0 1400x1000x24 -nolisten tcp 3>"$work/display" >/dev/null 2>&1 &
+xvfb_pid=$!
+for _ in $(seq 1 50); do [ -s "$work/display" ] && break; sleep 0.1; done
+[ -s "$work/display" ] || { echo "gui: Xvfb did not start"; exit 1; }
+export DISPLAY=:$(cat "$work/display") GDK_BACKEND=x11
+
+"$EMACS" -Q -L "$here" -L "$here/doc" --eval "
+(progn
+  (menu-bar-mode -1) (tool-bar-mode -1) (scroll-bar-mode -1)
+  (setq inhibit-startup-screen t server-name \"$server\" split-width-threshold nil)
+  (set-frame-position nil 0 0)
+  (set-frame-size nil 1300 900 t)
+  (require 'readme)
+  (require 'server)
+  (server-start)
+  (defun example (n)
+    (switch-to-buffer \"*scratch*\")
+    (delete-other-windows)
+    (readme-run (nth n (readme-examples)))
+    (delete-other-windows)
+    (redisplay t))
+  (defvar pressed-it nil)
+  (defun press-it () (setq pressed-it t))
+  ;; where, on the screen, is the pixel DX,DY of the first thing drawn
+  (defun at (dx dy)
+    (pcase-let ((\`(,left ,top . ,_) (window-inside-absolute-pixel-edges)))
+      (format \"%d %d\" (+ dx left) (+ dy top)))))" >"$work/emacs.log" 2>&1 &
+emacs_pid=$!
+
+ask() { "$CLIENT" -s "$server" --eval "$1" 2>&1 | tr '\n' ' ' | sed 's/ $//'; }
+here_is() { ask "(with-current-buffer (window-buffer) $1)"; }
+check() { # check NAME FORM WANT
+  local got=
+  checks=$((checks + 1))
+  for _ in $(seq 1 50); do
+    got=$(here_is "$2"); [ "$got" = "$3" ] && { echo "ok      $1"; return; }; sleep 0.2
+  done
+  echo "FAILED  $1 (wanted $3, it gave $got)"; failed=1
+}
+click() { xdotool mousemove $1 $2 click 1; }
+
+for _ in $(seq 1 100); do [ "$(ask "(fboundp 'at)")" = t ] && break; sleep 0.2; done
+
+# each picture is as big as it says: an SVG that is wrong has another size
+drawn='(let ((image (get-text-property (point-min) (quote display))))
+         (and (eq (quote image) (car image)) (display-graphic-p)
+              (string-match "width=\"\\([0-9]+\\)\" height=\"\\([0-9]+\\)\"" (plist-get (cdr image) :data))
+              (equal (image-size image t)
+                     (cons (string-to-number (match-string 1 (plist-get (cdr image) :data)))
+                           (string-to-number (match-string 2 (plist-get (cdr image) :data)))))))'
+for n in 0 1 2 4; do
+  ask "(example $n)" >/dev/null
+  check "example $((n + 1)) is drawn" "$drawn" t
+done
+
+ask '(example 2)' >/dev/null
+click $(here_is '(at 275 109)' | tr -d '"')
+check "a click on a cell says which one" '(current-message)' '"You pressed web"'
+click $(here_is '(at 2 2)' | tr -d '"')
+check "and out of them, that there is none" '(current-message)' '"You pressed nothing"'
+
+ask '(example 3)' >/dev/null
+check "the grid is drawn" '(length (seq-filter (lambda (c) (plist-get c :start)) tesela-grid--cards))' 3
+ask '(with-current-buffer "*cards*"
+       (tesela-grid-update (quote web)
+         (quote (card (:title "web") (button (:text "restart" :key "r"
+                                              :action press-it))))))' >/dev/null
+click $(here_is '(let ((area (cdr (car (car (plist-get (tesela-grid--card (quote web)) :zones))))))
+               (at (+ 9 (car (car area))) (+ 9 (cdr (car area)))))' | tr -d '"')
+check "a click on the button of a card does what it says" '(bound-and-true-p pressed-it)' t
+
+# a hundred repaints of one card: what they take stops growing
+ask '(with-current-buffer "*cards*"
+       (dotimes (n 100)
+         (tesela-grid-update (quote web) (list (quote card) (list :title (format "web %d" n))))
+         (redisplay t)))' >/dev/null
+check "repainting does not pile the drawings up" '(<= (hash-table-count tesela--cache) (1+ tesela-cache-limit))' t
+
+if [ $failed -eq 0 ]; then echo "gui: $checks checks, all fine"
+else echo "gui: $checks checks, and some failed (see above)"; sed -n '1,20p' "$work/emacs.log"; fi
+exit $failed

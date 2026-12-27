@@ -1,0 +1,52 @@
+== kpi-test-the-unknown-is-never- | tesela-kpi.el
+s/\(if \(null value\)\n        tesela-unknown/(if (null value)\n        "0"/
+== kpi-test-the-unknown-is-in- | tesela-kpi.el
+s/\(length \(tesela-kpi--states kpi\)\)/(length (plist-get kpi :parts))/
+== kpi-test-the-unknown-is-in- | tesela-kpi.el
+s/\(and states \(seq-count/(and t (seq-count/
+== kpi-test-the-numbers | tesela-kpi.el
+s/\(\(>= size 100\) \(format "%.0f" size\)\)/((>= size 100) (format "%.1f" size))/
+== kpi-test-the-numbers | tesela-kpi.el
+s/\(if \(< value 0\) "−" ""\)/""/
+== kpi-test-a-number-is-not- | tesela-kpi.el
+s/\(if \(and value\n             \(seq-some/(if (and nil\n             (seq-some/
+== kpi-test-better-and-worse- | tesela-kpi.el
+s/\(eq better \x27up\)\) \x27better\)/t) \x27better)/
+== kpi-test-better-and-worse- | tesela-kpi.el
+s/\(\(zerop by\) \x27same\)/((zerop by) \x27better)/
+== kpi-test-the-measures | tesela-kpi.el
+s/\(if present \(butlast history\) history\)/history/
+== kpi-test-the-measures | tesela-kpi.el
+s/\(string-prefix-p when at\)/nil/
+== kpi-test-the-first-measure | tesela-kpi.el
+s/\(= 1 \(length \(seq-filter #\x27cdr/(= 9 (length (seq-filter #\x27cdr/
+== kpi-test-the-dates | tesela-kpi.el
+s/\(if \(and beside \(\/= year year\*\)\)/(if nil/
+== kpi-test-the-words- | tesela-kpi.el
+s/\(cdr \(assq key tesela-kpi-words\)\)/nil/
+== kpi-test-the-level- | tesela-kpi.el
+s/\(- bottom \(\* share \(- bottom top\)\)\)/(+ top (* share (- bottom top)))/
+== kpi-test-the-target-has- | tesela-kpi.el
+s/\(if \(null target\) ""\n       \(let\*/(if t ""\n       (let*/
+== kpi-test-the-states-differ- | tesela-kpi.el
+s/\(tesela-kpi--mark state x y palette \(and ok \x27panel\)\)/""/
+== kpi-test-the-failing- | tesela-kpi.el
+s/\(\x27error 0\) \(\x27warning 1\) \(_ 2\)/(\x27error 2) (\x27warning 1) (_ 0)/
+== kpi-test-nothing-is-cut- | tesela-kpi.el
+s/\(tesela-honeycomb-text-width \(string-trim-right text\) size bold\)/(* 0.5 size (length (string-trim-right text)))/
+== kpi-test-only-the-colours- | tesela-kpi.el
+s/\(tesela-honeycomb-color \x27accent palette\) opacity/"#123456" opacity/
+== kpi-test-what-it-says- | tesela-kpi.el
+s/\(list \(plist-get kpi :note\)\)\)\)\n     " · "/nil))\n     " · "/
+== kpi-test-the-one-in-focus- | tesela-kpi.el
+s/\(cond \(focused \x27text\) \(known \x27border\)/(cond (known \x27border)/
+== kpi-test-the-palettes- | tesela-kpi.el
+s/\(or \(colour names palette\) \(colour names tesela-honeycomb-palette\)/(or (colour names tesela-honeycomb-palette)/
+== kpi-test-the-ranking | tesela-kpi.el
+s/\(seq-sort-by #\x27tesela-kpi-value #\x27>/(seq-sort-by #\x27tesela-kpi-value #\x27</
+== kpi-test-the-line-in-time | tesela-kpi.el
+s/\(if point \(push point run\)/(if t (push (or point \x27(0 . 0)) run)/
+== kpi-test-all-that-is-given- | tesela-kpi.el
+s/<\/g>"\n(\s+)\(if id/<\/g>"\n$1(if id/; s/\(tesela-honeycomb-escape say\) content/say content/
+== kpi-test-pressing- | tesela-kpi.el
+s/\(funcall tesela-kpi-press-function \(button-get button \x27tesela-kpi-zone\)\)/(funcall tesela-kpi-press-function nil)/
