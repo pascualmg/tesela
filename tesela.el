@@ -581,8 +581,10 @@ MIN-HEIGHT floors the card height.  The image is built by hand with `:scale'
   (car (tesela--draw node width palette scale min-height)))
 
 (defun tesela-trim-cache ()
-  "If the drawn cards take too much memory, forget them; the shown ones redraw."
-  (when (> (image-cache-size) tesela-memory-limit)
+  "If the drawn cards take too much memory, forget them; the shown ones redraw.
+An Emacs built with no window system has no images to forget."
+  (when (and (fboundp 'image-cache-size) (fboundp 'clear-image-cache)
+             (> (image-cache-size) tesela-memory-limit))
     (clrhash tesela--cache)
     (clear-image-cache t)))
 
